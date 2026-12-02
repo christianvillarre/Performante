@@ -33,26 +33,45 @@
   }
   const imageInput = document.getElementById('ctImage');
   const imageError = document.getElementById('ctImageError');
-  const validateImage = () => {
-    if (!imageInput || !imageError) return true;
-    const file = imageInput.files[0];
+  const imageList = document.getElementById('ctImageList');
+  const imageSlots = [...document.querySelectorAll('[data-image-slot]')];
+
+  const validateImages = () => {
+    if (!imageInput || !imageError || !imageList) return true;
+    const files = [...imageInput.files];
     let error = '';
-    if (file?.type && !file.type.startsWith('image/')) {
-      error = 'Choose an image file.';
-    } else if (file && file.size > 7_000_000) {
-      error = 'Choose an image that is 7 MB or smaller.';
+    if (files.length > imageSlots.length) {
+      error = 'Choose up to 5 images.';
+    } else if (files.some(file => file.type && !file.type.startsWith('image/'))) {
+      error = 'Choose image files only.';
+    } else if (files.reduce((total, file) => total + file.size, 0) > 7_000_000) {
+      error = 'Choose images that total 7 MB or less.';
     }
+
+    // Netlify accepts one attachment per named form field.
+    imageSlots.forEach((slot, index) => {
+      const selection = new DataTransfer();
+      if (!error && files[index]) selection.items.add(files[index]);
+      slot.files = selection.files;
+    });
+
+    imageList.replaceChildren(...files.map(file => {
+      const item = document.createElement('li');
+      item.textContent = file.name;
+      return item;
+    }));
+    imageList.hidden = !files.length;
     markField(imageInput, Boolean(error));
     imageError.textContent = error;
     imageError.hidden = !error;
     return !error;
   };
-  imageInput?.addEventListener('change', validateImage);
+  imageInput?.addEventListener('change', validateImages);
 
   const captchaError = document.getElementById('ctCaptchaError');
   if (form && captchaError) {
     form.addEventListener('submit', event => {
-      let invalid = !validateImage();
+      let invalid = !validateImages();
       requiredFields.forEach(field => {
         const fieldInvalid = !field.value.trim() || (field.type === 'email' ? !validEmail(field.value) : !field.validity.valid);
         markField(field, fieldInvalid);

@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/subpage.css">
   <link rel="stylesheet" href="/css/navbar.css?v=menu-unified-1">
-  <link rel="stylesheet" href="/css/contact.css?v=contact-redesign-35">
+  <link rel="stylesheet" href="/css/contact.css?v=contact-redesign-36">
   <link rel="stylesheet" href="/css/gallery.css?v=1">
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.18/dist/lenis.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
@@ -142,9 +142,18 @@
       </div>
       <div class="ct-field ct-field--message"><label for="ctDetails">Tell us about your project</label><textarea id="ctDetails" name="details" rows="5" placeholder="Your vehicle, space, timeline, ideas—anything that helps us understand the project." required></textarea></div>
       <div class="ct-field ct-field--image">
-        <label for="ctImage">Project image (optional)</label>
-        <input id="ctImage" name="project-image" type="file" accept="image/*" aria-describedby="ctImageHint ctImageError">
-        <p id="ctImageHint">One image, up to 7 MB.</p>
+        <label class="ct-upload" for="ctImage">
+          <span class="ct-upload__arrow" aria-hidden="true">&uarr;</span>
+          <span>Upload images <small>(optional)</small></span>
+        </label>
+        <input class="ct-upload__input" id="ctImage" type="file" accept="image/*" multiple aria-describedby="ctImageHint ctImageError">
+        <p id="ctImageHint">Up to 5 images, 7 MB total.</p>
+        <ul id="ctImageList" aria-label="Selected images" aria-live="polite" hidden></ul>
+        <input type="file" name="project-image-1" data-image-slot hidden>
+        <input type="file" name="project-image-2" data-image-slot hidden>
+        <input type="file" name="project-image-3" data-image-slot hidden>
+        <input type="file" name="project-image-4" data-image-slot hidden>
+        <input type="file" name="project-image-5" data-image-slot hidden>
         <p class="ct-captcha-error" id="ctImageError" role="alert" hidden></p>
       </div>
       <div class="ct-form__bottom"><div class="ct-captcha" data-netlify-recaptcha="true"></div><button class="pw6-final-cta__button--index-link ct-form__submit-link" type="submit" aria-label="Send My Inquiry"><span class="hero-project-link__arrow-window hero-project-link__arrow-window--left" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span><span class="index2-text-link__label">SEND MY INQUIRY</span><span class="hero-project-link__arrow-window hero-project-link__arrow-window--right" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span><span class="hero-project-link__underline" aria-hidden="true"></span></button></div>
@@ -306,7 +315,7 @@
 </div>
 <script src="/js/navbar-black.js?v=menu-colors-2" defer></script>
 <script src="/js/commercial-footer.js?v=22" defer></script>
-<script src="/js/contact.js?v=contact-redesign-15" defer></script>
+<script src="/js/contact.js?v=contact-redesign-16" defer></script>
 <script src="/js/gallery-drag.js?v=2" defer></script>
 </body>
 </html>
