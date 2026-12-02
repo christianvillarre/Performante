@@ -31,10 +31,28 @@
           : digits.length ? `(${digits}` : '';
     });
   }
+  const imageInput = document.getElementById('ctImage');
+  const imageError = document.getElementById('ctImageError');
+  const validateImage = () => {
+    if (!imageInput || !imageError) return true;
+    const file = imageInput.files[0];
+    let error = '';
+    if (file?.type && !file.type.startsWith('image/')) {
+      error = 'Choose an image file.';
+    } else if (file && file.size > 7_000_000) {
+      error = 'Choose an image that is 7 MB or smaller.';
+    }
+    markField(imageInput, Boolean(error));
+    imageError.textContent = error;
+    imageError.hidden = !error;
+    return !error;
+  };
+  imageInput?.addEventListener('change', validateImage);
+
   const captchaError = document.getElementById('ctCaptchaError');
   if (form && captchaError) {
     form.addEventListener('submit', event => {
-      let invalid = false;
+      let invalid = !validateImage();
       requiredFields.forEach(field => {
         const fieldInvalid = !field.value.trim() || (field.type === 'email' ? !validEmail(field.value) : !field.validity.valid);
         markField(field, fieldInvalid);
