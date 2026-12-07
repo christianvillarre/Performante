@@ -63,7 +63,25 @@
   const screen=document.getElementById('pwLoader');
   const page=document.getElementById('pwPage');
   const progress=document.getElementById('pwLoadProgress');
-  const bar=document.getElementById('pwLoadBar');
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const minVisibleTime=1950;
+  const visualStart=performance.now();
+  const trackEdges=screen.querySelectorAll('.pw-loader__square-track line');
+  const squareEdges=[...screen.querySelectorAll('.pw-loader__square-progress line')].map((line,index)=>{
+    const track=trackEdges[index];
+    return {line,x1:track.x1.baseVal.value,y1:track.y1.baseVal.value,x2:track.x2.baseVal.value,y2:track.y2.baseVal.value};
+  });
+  screen.querySelectorAll('.pw-loader__caption-line').forEach(line=>{
+    const letters=Array.from(line.textContent,(character,index)=>{
+      const span=document.createElement('span');
+      span.className='pw-loader__caption-letter';
+      span.style.setProperty('--letter-index',index);
+      span.textContent=character;
+      return span;
+    });
+    line.replaceChildren(...letters);
+  });
+  screen.classList.add('has-caption-roll');
   const message=document.getElementById('pwLoadMessage');
   let logoParts=[...document.querySelectorAll('.pw-loader__logo-part')];
   // Keep every logo bar fixed; a white mask fills across its dark silhouette.
@@ -178,11 +196,46 @@
   // Expose actual pending work for diagnosing a host-specific slow request.
   boot.loadingStatus=()=>({pending:[...pendingWork.values()],failed:[...failures],hero:{...boot.hero},progress:displayed});
   let displayed=0,finishing=false;
+  let outlineProgress=0,outlineFrame=0,lastOutlineTime=0;
+  function drawOutline(now){
+    outlineFrame=0;
+    if(boot.released)return;
+    const loaded=displayed/100;
+    const pace=Math.min(1,(now-visualStart)/minVisibleTime);
+    const target=reducedMotion ? loaded : Math.min(loaded,pace);
+    const elapsed=lastOutlineTime ? now-lastOutlineTime : 16;
+    outlineProgress=reducedMotion ? target : Math.min(target,outlineProgress+elapsed/220);
+    squareEdges.forEach(({line,x1,y1,x2,y2},index)=>{
+      const fill=Math.max(0,Math.min(1,outlineProgress*squareEdges.length-index));
+      line.setAttribute('x2',x1+(x2-x1)*fill);
+      line.setAttribute('y2',y1+(y2-y1)*fill);
+      line.setAttribute('visibility',fill>0?'visible':'hidden');
+    });
+    if(outlineProgress<loaded){
+      lastOutlineTime=now;
+      queueOutline();
+    }else{
+      lastOutlineTime=0;
+      if(finishing)completeLoader();
+    }
+  }
+  function queueOutline(){
+    if(!outlineFrame)outlineFrame=requestAnimationFrame(drawOutline);
+  }
+  function completeLoader(){
+    screen.classList.add('is-complete');
+    setTimeout(()=>{
+      if(boot.released)return;
+      try{window.ScrollTrigger?.refresh();window.lenis?.resize();}
+      catch(error){console.warn('Layout refresh deferred:',error);}
+      finally{boot.release();}
+    },reducedMotion?0:420);
+  }
   function finish(partial=false){
     if(finishing || boot.released)return;
     finishing=true;clearTimeout(overallDeadline);
     revealLogo(1);
-    bar.style.transform='scaleX(1)';
+    displayed=100;
     progress.setAttribute('aria-valuenow','100');
     if(partial || failures.size || boot.hero.error){
       message.textContent='Some content is still unavailable';
@@ -190,18 +243,14 @@
     }else{
       progress.setAttribute('aria-valuenow','100');message.textContent='Welcome to Performante';
     }
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      try{window.ScrollTrigger?.refresh();window.lenis?.resize();}
-      catch(error){console.warn('Layout refresh deferred:',error);}
-      finally{boot.release();}
-    }));
+    queueOutline();
   }
   function paint(){
     if(finishing || boot.released)return;
     const fraction=state.assets*.2+state.images*.27+state.logo*.03+state.backgrounds*.05+state.fonts*.1+boot.hero.fraction*.35;
     displayed=Math.max(displayed,Math.min(99,Math.floor(fraction*100)));
     if(state.logo===1)revealLogo(displayed/100);
-    bar.style.transform=`scaleX(${displayed/100})`;
+    queueOutline();
     progress.setAttribute('aria-valuenow',String(displayed));
     if(state.images<1)message.textContent='Preparing the opening images';
     else if(state.assets<1)message.textContent='Preparing the experience';
@@ -209,11 +258,12 @@
     else if(!boot.hero.done)message.textContent='Preparing the 3D logo and lighting';
     // Entry needs the opening artwork and fonts; the rest can finish in-page.
     if(state.images===1 && state.logo===1 && state.fonts===1 &&
+      performance.now()-visualStart>=minVisibleTime &&
       (boot.hero.done || performance.now()-boot.startedAt>=1800))finish();
   }
   // Bounded waits apply to failures.
   const overallDeadline=setTimeout(()=>finish(true),Math.max(0,4400-(performance.now()-boot.startedAt)));
-  setTimeout(paint,Math.max(0,1800-(performance.now()-boot.startedAt)));
+  setTimeout(paint,minVisibleTime);
   window.addEventListener('pw:load-progress',paint);
   function bounded(promise,timeout,label){
     return new Promise(resolve=>{
@@ -354,6 +404,27 @@
 // iPad can report a fine primary pointer while a trackpad is attached.
 const isTabletTouchDevice = () => window.innerWidth > 760 && window.innerWidth <= 1400 &&
   (navigator.maxTouchPoints > 0 || "ontouchstart" in window || window.matchMedia("(pointer: coarse)").matches);
+
+const isIPad = /iPad/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+if (isIPad && typeof ScrollTrigger !== "undefined") {
+  document.documentElement.classList.add("pw-ipad-viewport");
+
+  // Toolbar motion changes the viewport height during a swipe. Refresh pins
+  // when the layout actually changes, including rotation and Split View.
+  ScrollTrigger.config({ autoRefreshEvents: "visibilitychange,DOMContentLoaded,load" });
+  let layoutWidth = document.documentElement.clientWidth;
+  let orientation = window.screen.orientation?.angle ?? window.orientation;
+  window.addEventListener("resize", () => {
+    const width = document.documentElement.clientWidth;
+    const angle = window.screen.orientation?.angle ?? window.orientation;
+    if (width === layoutWidth && angle === orientation) return;
+    layoutWidth = width;
+    orientation = angle;
+    ScrollTrigger.refresh(true);
+  }, { passive: true });
+}
 
 /* Hero intro entrance timeline */
 const startHeroIntro=() => {
@@ -1612,7 +1683,10 @@ const firstInner = document.querySelector(
 );
 
 const mobileLightTransition = window.matchMedia("(max-width: 760px)").matches;
-const transitionViewportHeight = window.innerHeight;
+const pinViewportHeight = () => isIPad && marqueePinGroup
+  ? parseFloat(getComputedStyle(marqueePinGroup).minHeight) || window.innerHeight
+  : window.innerHeight;
+const transitionViewportHeight = pinViewportHeight();
 const firstSectionMoveAmount = -transitionViewportHeight * 1.3;
 const mobileWrapsLead = mobileLightTransition ? transitionViewportHeight * 0.55 : 0;
 
@@ -1645,10 +1719,12 @@ if (
   const transitionTimeline = gsap.timeline({
     scrollTrigger: {
       trigger: marqueePinGroup,
-      start: () => isTabletTouchDevice() ? "top 24%" : mobileLightTransition ? "top 33%" : "top 30%",
+      start: () => isIPad
+        ? "top " + Math.round(pinViewportHeight() * (mobileLightTransition ? 0.33 : 0.24)) + "px"
+        : isTabletTouchDevice() ? "top 24%" : mobileLightTransition ? "top 33%" : "top 30%",
       end: () => "+=" + (window.innerWidth <= 760
-        ? Math.round(transitionViewportHeight * 2.5)
-        : isTabletTouchDevice() ? Math.round(window.innerHeight * 1.35) : 1800),
+        ? Math.round((isIPad ? pinViewportHeight() : transitionViewportHeight) * 2.5)
+        : (isIPad || isTabletTouchDevice()) ? Math.round(pinViewportHeight() * 1.35) : 1800),
       pin: marqueePinGroup,
       pinSpacing: true,
       scrub: mobileLightTransition ? 1 : 0.7,
@@ -2513,8 +2589,7 @@ document.addEventListener("DOMContentLoaded", () => {
         IMPORTANT: the first light section changes real layout (margin-top) while
         the marquee transition is scrubbed. ScrollTrigger positions created for
         descendants can therefore become stale. For Wraps & Branding and normal
-        titles below it, use actual viewport intersection instead. Selected Works
-        keeps its existing containerAnimation because that timing is already right. */
+        titles below it, use their rendered positions instead. */
   const brandingSection = document.querySelector(".wrap-light-section--intro");
 
   function isAtOrAfterBranding(el) {
@@ -2589,9 +2664,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Observe the rendered copy so the same fade works in horizontal and stacked layouts.
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    if (!window.IntersectionObserver) return;
+    const copy = gsap.utils.toArray(
+      "#performanteGalleryFlowTrack .selected-works-text-card__center, " +
+      "#performanteGalleryFlowTrack .selected-project-card__copy"
+    );
+    const fades = new Map(copy.map((element) => {
+      const panel = element.closest(".selected-works-panel");
+      const borders = [panel];
+      if (panel.classList.contains("selected-works-panel--intro")) {
+        borders.push(panel.closest(".selected-works-stage"));
+      }
+      const fade = gsap.timeline({ paused: true, defaults: { duration: 0.85, ease: "sine.inOut" } });
+      fade.fromTo(element, { opacity: 0 }, { opacity: 1 }, 0);
+      fade.fromTo(borders, { "--selected-works-border-opacity": 0 }, { "--selected-works-border-opacity": 1 }, 0);
+      return [element, fade];
+    }));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, intersectionRatio }) => {
+        if (intersectionRatio < 0.35) return;
+        observer.unobserve(target);
+        fades.get(target).play();
+      });
+    }, { threshold: 0.35 });
+    copy.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  });
+
   gsap.utils.toArray("h1,h2,h3").forEach((title) => {
     if (title === aboutTitle) return;
-    if (title.closest(".wrap-branding-card")) return;
+    if (title.closest(".wrap-branding-card, .selected-works-panel")) return;
     if (title.closest(".pw-menu")) return;
 
     const chars = splitHeadingIntoChars(title);
@@ -2599,37 +2703,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (reduceMotion) {
       gsap.set(chars, { autoAlpha: 1, y: 0, filter: "blur(0px)" });
-      return;
-    }
-
-    const selectedWorksPanel = title.closest(".selected-works-panel");
-    const selectedWorksST = ScrollTrigger.getById("performanteGalleryFlow");
-
-    if (selectedWorksPanel?.classList.contains("selected-works-panel--intro")) {
-      // The opening title is already in the first panel; reveal it before sideways travel.
-      queueManualTitleReveal(title, chars, 1.5);
-      return;
-    }
-
-    if (selectedWorksPanel && selectedWorksST?.animation) {
-      gsap.fromTo(
-        chars,
-        { autoAlpha: 0, y: 20, filter: "blur(9px)" },
-        {
-          autoAlpha: 1,
-          y: 0,
-          filter: "blur(0px)",
-          duration: 0.68,
-          stagger: 0.018,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: selectedWorksPanel,
-            containerAnimation: selectedWorksST.animation,
-            start: "left 97%",
-            once: true
-          }
-        }
-      );
       return;
     }
 
@@ -2670,12 +2743,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const mobileBranding=window.matchMedia("(max-width: 760px)").matches;
     const motion=window.matchMedia("(prefers-reduced-motion: reduce) and (max-width: 760px)");
     gsap.set(brandingGrid,{perspective:mobileBranding?'none':1400});
-    const folds=brandingCards.map(card=>mobileBranding
-      ?gsap.fromTo(card,{autoAlpha:0,y:54,force3D:true},
-        {autoAlpha:1,y:0,duration:1,ease:"none",paused:true})
-      :gsap.fromTo(card,
-        {autoAlpha:0,rotateX:-72,transformOrigin:"50% 0%",transformPerspective:1400},
-        {autoAlpha:1,rotateX:0,duration:1,ease:"none",paused:true}));
+    const folds=brandingCards.map(card=>{
+      const fold=gsap.timeline({paused:true});
+      const start=mobileBranding
+        ? {autoAlpha:0,y:54,force3D:true}
+        : {autoAlpha:0,rotateX:-72,transformOrigin:"50% 0%",transformPerspective:1400};
+      const end=mobileBranding ? {y:0} : {rotateX:0};
+      fold.fromTo(card,start,{...end,autoAlpha:1,duration:1,ease:"none"},0);
+      return fold;
+    });
+    const copyFades=window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+      ? brandingCards.map(card=>gsap.fromTo(
+        card.querySelectorAll(".wrap-branding-card__title, .wrap-branding-card__desc"),
+        {opacity:0},
+        {opacity:1,duration:.85,ease:"sine.inOut",paused:true}
+      ))
+      : [];
     const smoothProgress=mobileBranding?folds.map(fold=>gsap.quickTo(fold,"progress",{duration:.22,ease:"power1.out"})):[];
     const previous=brandingCards.map(()=>-1);
     let lastScroll=NaN,lastWidth=0,lastHeight=0,lastReduced=null;
@@ -2694,6 +2777,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const progress=motion.matches?1:gsap.utils.clamp(0,1,(fraction-index*.055)/.89);
         if(progress===previous[index])return;
         previous[index]=progress;
+        if(progress>=.38 && copyFades[index]?.progress()===0)copyFades[index].play();
         if(mobileBranding && !motion.matches)smoothProgress[index](progress);
         else folds[index].progress(progress);
       });
@@ -3031,6 +3115,40 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!section||!window.gsap||!window.ScrollTrigger)return;
   gsap.registerPlugin(ScrollTrigger);
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
+    const stage=section.querySelector('.pw-truck-roll__stage');
+    const titleGroup=section.querySelector('.pw-truck-roll__titles');
+    gsap.set(titleGroup,{transformPerspective:850});
+    const rotateX=gsap.quickTo(titleGroup,'rotationX',{duration:.45,ease:'power2.out'});
+    const rotateY=gsap.quickTo(titleGroup,'rotationY',{duration:.45,ease:'power2.out'});
+    const tilt=(vertical,horizontal)=>{
+      rotateX(gsap.utils.clamp(-3,3,vertical));
+      rotateY(gsap.utils.clamp(-5,5,horizontal));
+    };
+    const onPointerMove=event=>{
+      if(event.pointerType==='touch')return;
+      const bounds=stage.getBoundingClientRect();
+      const x=(event.clientX-bounds.left)/bounds.width-.5;
+      const y=(event.clientY-bounds.top)/bounds.height-.5;
+      tilt(-y*6,x*10);
+    };
+    const resetTilt=()=>tilt(0,0);
+    let neutral;
+    const onDeviceOrientation=event=>{
+      if(!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
+      const angle=window.screen.orientation?.angle ?? window.orientation ?? 0;
+      if(neutral?.angle!==angle)neutral={angle,beta:event.beta,gamma:event.gamma};
+      const radians=angle*Math.PI/180;
+      const beta=event.beta-neutral.beta;
+      const gamma=event.gamma-neutral.gamma;
+      tilt(
+        (beta*Math.cos(radians)-gamma*Math.sin(radians))*.18,
+        (gamma*Math.cos(radians)+beta*Math.sin(radians))*.24
+      );
+    };
+    const useDeviceTilt=window.matchMedia('(pointer: coarse)').matches;
+    stage.addEventListener('pointermove',onPointerMove,{passive:true});
+    stage.addEventListener('pointerleave',resetTilt);
+    if(useDeviceTilt)window.addEventListener('deviceorientation',onDeviceOrientation,{passive:true});
     const titles=[...section.querySelectorAll('.pw-truck-roll__title')];
     const originals=titles.map(title=>title.textContent);
     titles.forEach(title=>{
@@ -3054,6 +3172,11 @@ document.addEventListener('DOMContentLoaded',()=>{
           halo.setAttribute('aria-hidden','true');
           // Rasterize the blurred glow once; only its opacity changes on scroll.
           halo.style.setProperty('--glow-radius',`${26+Math.random()*16}px`);
+          const shimmer=halo.cloneNode(true);
+          shimmer.className='pw-truck-roll__shimmer';
+          shimmer.style.setProperty('--shimmer-duration',`${7+Math.random()*5}s`);
+          shimmer.style.setProperty('--shimmer-delay',`-${Math.random()*12}s`);
+          glyph.append(shimmer);
           letter.append(glyph,halo);
           group.append(letter);
         });
@@ -3099,6 +3222,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     });
     return ()=>{
+      stage.removeEventListener('pointermove',onPointerMove);
+      stage.removeEventListener('pointerleave',resetTilt);
+      if(useDeviceTilt)window.removeEventListener('deviceorientation',onDeviceOrientation);
       section.classList.remove('is-animated');
       titles.forEach((title,index)=>{title.textContent=originals[index];title.removeAttribute('aria-label');});
     };

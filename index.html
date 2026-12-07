@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
-<link rel="stylesheet" href="css/home.css?v=process-fold-alignment-28">
+<link rel="stylesheet" href="css/home.css?v=homepage-heading-sizes-34">
 <link rel="stylesheet" href="css/gallery.css?v=1">
 <link rel="stylesheet" href="css/navbar.css?v=menu-unified-1">
 <script>
@@ -94,29 +94,127 @@
   <meta name="twitter:image" content="https://performantewraps.com/images/bugatti.jpeg" />
 
 <style id="pw-loader-critical">
-.pw-loader{display:none}.pw-loading{overflow:hidden!important}
-.pw-loading .pw-loader{display:flex;position:fixed;inset:0;overflow:hidden;isolation:isolate;z-index:2147483646;align-items:center;justify-content:center;background:#050608;color:#fff;font-family:Arial,sans-serif;transition:opacity .5s ease}
+.pw-loader{--playback-rate:1.3;--pulse-duration:2340ms;--caption-duration:2760ms;display:none}
+.pw-loading{overflow:hidden!important}
+.pw-loading .pw-loader{display:flex;position:fixed;inset:0;overflow:hidden;isolation:isolate;z-index:2147483646;align-items:center;justify-content:center;background:#050608;color:#fff;font-family:Arial,sans-serif;transition:opacity calc(.5s * var(--playback-rate)) ease}
 .pw-loader.is-done{opacity:0;pointer-events:none}
 .pw-loader__inner{position:relative;z-index:1;width:min(320px,calc(100% - 64px));text-align:center}
-.pw-loader__scene{position:absolute;inset:0;pointer-events:none;opacity:.9}
-.pw-loader__lines{display:block;width:100%;height:100%;overflow:visible}
-.pw-loader__line{fill:none;stroke:#516174;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.32}
-.pw-loader__line--moving{stroke:#d7e7f6;stroke-width:1.5;stroke-linecap:round;opacity:.92;stroke-dasharray:155 845;filter:drop-shadow(0 0 7px #8eb6d9);animation:pw-loader-line 3.8s linear infinite}
-.pw-loader__line--two{animation-duration:4.6s;animation-delay:-1.7s;stroke:#9db9cf}
-.pw-loader__line--three{animation-duration:5.2s;animation-delay:-3.1s;stroke:#b8cee0}
-.pw-loader__line--four{animation-duration:6.1s;animation-delay:-2.4s;stroke:#a9c8df}
 .pw-loader__logo{position:relative;width:clamp(120px,22vh,200px);aspect-ratio:1;margin:0 auto 32px}
+.pw-loader__artwork{position:absolute;inset:0}
+@media(max-width:760px){.pw-loader__artwork{inset:12%}}
+/* Set --pulse-turn to 0deg to keep the square still after it grows. */
+.pw-loader__pulse{
+  --pulse-turn:90deg;
+  --corner-color:#ff353d;
+  position:absolute;
+  inset:-12%;
+  box-shadow:0 0 20px #a3c8ed33;
+  pointer-events:none;
+  z-index:1;
+  animation:pw-loader-pulse var(--pulse-duration) both;
+  rotate:0deg;
+  transition:rotate calc(.32s * var(--playback-rate)) cubic-bezier(.55,0,.28,1);
+}
+.pw-loader__square{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  fill:none;
+}
+.pw-loader__square line{stroke-width:1.5;vector-effect:non-scaling-stroke}
+.pw-loader__square-track{stroke:#bfd5eb70}
+.pw-loader__square-progress{stroke:#fff;stroke-linecap:butt}
+.pw-loader__cross{
+  --corner-delay:0ms;
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:15px;
+  height:15px;
+  margin:-7.5px;
+  color:var(--corner-color);
+  z-index:1;
+}
+.pw-loader__cross:nth-child(1){left:0;top:0}
+.pw-loader__cross:nth-child(2){left:100%;top:0;--corner-delay:60ms}
+.pw-loader__cross:nth-child(3){left:100%;top:100%;--corner-delay:120ms}
+.pw-loader__cross:nth-child(4){left:0;top:100%;--corner-delay:180ms}
+.pw-loader__cross i{
+  --arm-x:0rem;
+  --arm-y:0rem;
+  position:absolute;
+  display:block;
+  background:currentColor;
+  animation:pw-loader-arm var(--pulse-duration) ease-out var(--corner-delay) both;
+}
+.pw-loader__cross i:nth-child(1),
+.pw-loader__cross i:nth-child(2){top:calc(50% - 1px);width:50%;height:2px}
+.pw-loader__cross i:nth-child(1){left:0;--arm-x:-.5rem}
+.pw-loader__cross i:nth-child(2){right:0;--arm-x:.5rem}
+.pw-loader__cross i:nth-child(3),
+.pw-loader__cross i:nth-child(4){left:calc(50% - 1px);width:2px;height:50%}
+.pw-loader__cross i:nth-child(3){top:0;--arm-y:-.5rem}
+.pw-loader__cross i:nth-child(4){bottom:0;--arm-y:.5rem}
+@keyframes pw-loader-pulse{
+  0%,8%{transform:scale(.18)}
+  8%{animation-timing-function:cubic-bezier(.12,.85,.24,1)}
+  33%,100%{transform:scale(1)}
+}
+@keyframes pw-loader-arm{
+  0%,38%{opacity:0;transform:translate(var(--arm-x),var(--arm-y))}
+  39%{opacity:0;transform:translate(var(--arm-x),var(--arm-y))}
+  58%,100%{opacity:1;transform:translate(0,0)}
+}
+.pw-loader.is-complete .pw-loader__pulse{rotate:var(--pulse-turn)}
+@media(prefers-reduced-motion:reduce){
+  .pw-loader__pulse,.pw-loader__cross i{animation:none}
+  .pw-loader.is-complete .pw-loader__pulse{rotate:0deg}
+}
 .pw-loader__logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:brightness(0) invert(1)}
 .pw-loader__logo-ghost{opacity:.12}
 .pw-loader__logo-part{position:absolute;inset:0;mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat}
-.pw-loader__logo-part img{clip-path:inset(0 100% 0 0);transition:clip-path .6s ease}
+.pw-loader__logo-part img{clip-path:inset(0 100% 0 0);transition:clip-path calc(.6s * var(--playback-rate)) ease}
 @media(prefers-reduced-motion:reduce) and (max-width:760px){.pw-loader__logo-part img{transition:none}}
-.pw-loader__track{height:2px;width:100%;background:#292d34;overflow:hidden;border-radius:2px}
-.pw-loader__bar{display:block;width:100%;height:100%;background:#e0e5ed;transform:scaleX(0);transform-origin:left;transition:transform .45s ease}
-.pw-loader button{color:#eee;background:#ffffff06;border:1px solid #ffffff30;border-radius:2px;padding:12px 22px;margin-top:25px;cursor:pointer;font:inherit;font-size:12px}
-.pw-loader button:hover{background:#ffffff12}.pw-loader button:focus-visible{outline:2px solid white;outline-offset:4px}
-@keyframes pw-loader-line{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce) and (max-width:760px){.pw-loading .pw-loader,.pw-loader__bar{transition:none}.pw-loader__line--moving{animation:none;stroke-dasharray:none;opacity:.35}}
+.pw-loader__track{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pw-loader__caption{
+  display:grid;
+  margin-top:8px;
+  overflow:hidden;
+  position:relative;
+  top:2rem;
+  color:rgb(215 222 232 / .56);
+  font-size:clamp(8px,2vw,9px);
+  text-transform:uppercase;
+  line-height:1.55;
+  letter-spacing:.09em;
+}
+.pw-loader__caption-line{
+  grid-area:1/1;
+  white-space:pre;
+  perspective:200px;
+  --caption-start:0ms;
+}
+.pw-loader__caption-line:nth-child(2){--caption-start:calc(var(--caption-duration) * .29)}
+.pw-loader__caption-line:nth-child(3){--caption-start:calc(var(--caption-duration) * .58)}
+.pw-loader__caption-letter{
+  display:inline-block;
+  animation:pw-loader-caption-roll var(--caption-duration) ease-in-out infinite both;
+  animation-delay:calc(var(--caption-start) + var(--letter-index) * 5ms);
+}
+@keyframes pw-loader-caption-roll{
+  0%{opacity:0;transform:translateY(.22em) rotateX(-18deg)}
+  7%,25%{opacity:1;transform:translateY(0) rotateX(0)}
+  31%,100%{opacity:0;transform:translateY(-.22em) rotateX(18deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .pw-loader__caption-line:not(:first-child){visibility:hidden}
+  .pw-loader__caption-letter{animation:none}
+}
+
+.pw-loader:not(.has-caption-roll) .pw-loader__caption-line:not(:first-child){visibility:hidden}
+@media(prefers-reduced-motion:reduce){.pw-loading .pw-loader{transition:none}}
 </style>
 <script>
 /* Inline bootstrap makes the cover independent of external CSS/JS requests. */
@@ -140,7 +238,7 @@
       const cover=document.getElementById('pwLoader');cover?.classList.add('is-done');
       if(cover?.contains(document.activeElement)){page?.setAttribute('tabindex','-1');page?.focus({preventScroll:true});}
       clearTimeout(deadline);resolveReady();window.dispatchEvent(new Event('pw:ready'));
-      setTimeout(()=>{document.documentElement.classList.remove('pw-loading');cover?.remove();window.ScrollTrigger?.refresh();},500);
+      setTimeout(()=>{document.documentElement.classList.remove('pw-loading');cover?.remove();window.ScrollTrigger?.refresh();},650);
     }
   };
   // Capture requests that complete before the deferred loader runs.
@@ -154,7 +252,7 @@
   window.addEventListener('load',rememberResource,true);
   window.addEventListener('error',rememberResource,true);
   // Enter automatically even when a noncritical request is slow or unavailable.
-  const deadline=setTimeout(()=>boot.release(),4500);
+  const deadline=setTimeout(()=>boot.release(),5200);
 })();
 </script>
 <link rel="preload" as="image" href="/images/logo-icon.png" fetchpriority="high">
@@ -188,7 +286,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.3.18/dist/lenis.min.js" defer></script>
 <!-- Keep this after GSAP: Selected Work and Process initialize inside home.js. -->
-<script src="./js/home.js?v=process-fold-alignment-28" defer></script>
+<script src="./js/home.js?v=paced-square-loader-37" defer></script>
 <script src="./js/reviews-drag.js?v=1" defer></script>
 <script src="./js/gallery-drag.js?v=2" defer></script>
 <script src="./js/navbar-black.js?v=menu-colors-2" defer></script>
@@ -225,30 +323,44 @@
 <body class="index2-menu" data-black7-build="mini-cta-footer-added">
 
 <div id="pwLoader" class="pw-loader" role="dialog" aria-modal="true" aria-label="Loading Performante" tabindex="-1">
-  <div class="pw-loader__scene" aria-hidden="true">
-    <svg class="pw-loader__lines" viewBox="0 0 1000 700" preserveAspectRatio="none" focusable="false">
-      <!-- The trails intersect above and below the logo while leaving its center clear. -->
-      <path class="pw-loader__line" pathLength="1000" d="M -80 350 C 160 520 560 620 1080 690"/>
-      <path class="pw-loader__line pw-loader__line--moving" pathLength="1000" d="M -80 350 C 160 520 560 620 1080 690"/>
-      <path class="pw-loader__line" pathLength="1000" d="M -80 690 C 380 660 780 510 1080 350"/>
-      <path class="pw-loader__line pw-loader__line--moving pw-loader__line--two" pathLength="1000" d="M -80 690 C 380 660 780 510 1080 350"/>
-      <path class="pw-loader__line" pathLength="1000" d="M 1080 350 C 830 275 730 95 500 -80"/>
-      <path class="pw-loader__line pw-loader__line--moving pw-loader__line--three" pathLength="1000" d="M 1080 350 C 830 275 730 95 500 -80"/>
-      <path class="pw-loader__line" pathLength="1000" d="M -80 65 C 390 95 760 150 1080 280"/>
-      <path class="pw-loader__line pw-loader__line--moving pw-loader__line--four" pathLength="1000" d="M -80 65 C 390 95 760 150 1080 280"/>
-    </svg>
-  </div>
   <div class="pw-loader__inner">
     <div class="pw-loader__logo" aria-hidden="true">
-      <img class="pw-loader__logo-ghost" src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}">
-      <span class="pw-loader__logo-part" style="clip-path:inset(0.0000000% 0 83.3333333% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
-      <span class="pw-loader__logo-part" style="clip-path:inset(16.6666667% 0 66.6666667% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
-      <span class="pw-loader__logo-part" style="clip-path:inset(33.3333333% 0 50.0000000% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
-      <span class="pw-loader__logo-part" style="clip-path:inset(50.0000000% 0 33.3333333% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
-      <span class="pw-loader__logo-part" style="clip-path:inset(66.6666667% 0 16.6666667% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
-      <span class="pw-loader__logo-part" style="clip-path:inset(83.3333333% 0 0.0000000% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
+      <div class="pw-loader__pulse">
+        <span class="pw-loader__cross"><i></i><i></i><i></i><i></i></span>
+        <span class="pw-loader__cross"><i></i><i></i><i></i><i></i></span>
+        <span class="pw-loader__cross"><i></i><i></i><i></i><i></i></span>
+        <span class="pw-loader__cross"><i></i><i></i><i></i><i></i></span>
+        <svg class="pw-loader__square" viewBox="0 0 100 100" focusable="false">
+          <g class="pw-loader__square-track">
+            <line x1="0" y1="0" x2="100" y2="0"/>
+            <line x1="100" y1="0" x2="100" y2="100"/>
+            <line x1="100" y1="100" x2="0" y2="100"/>
+            <line x1="0" y1="100" x2="0" y2="0"/>
+          </g>
+          <g class="pw-loader__square-progress">
+            <line x1="0" y1="0" x2="0" y2="0" visibility="hidden"/>
+            <line x1="100" y1="0" x2="100" y2="0" visibility="hidden"/>
+            <line x1="100" y1="100" x2="100" y2="100" visibility="hidden"/>
+            <line x1="0" y1="100" x2="0" y2="100" visibility="hidden"/>
+          </g>
+        </svg>
+      </div>
+      <div class="pw-loader__artwork">
+        <img class="pw-loader__logo-ghost" src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}">
+        <span class="pw-loader__logo-part" style="clip-path:inset(0.0000000% 0 83.3333333% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
+        <span class="pw-loader__logo-part" style="clip-path:inset(16.6666667% 0 66.6666667% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
+        <span class="pw-loader__logo-part" style="clip-path:inset(33.3333333% 0 50.0000000% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
+        <span class="pw-loader__logo-part" style="clip-path:inset(50.0000000% 0 33.3333333% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
+        <span class="pw-loader__logo-part" style="clip-path:inset(66.6666667% 0 16.6666667% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
+        <span class="pw-loader__logo-part" style="clip-path:inset(83.3333333% 0 0.0000000% 0)"><img src="/images/logo-icon.png" width="280" height="280" fetchpriority="high" decoding="async" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='/images/logo.png'}else{this.hidden=true}"></span>
+      </div>
     </div>
-    <div class="pw-loader__track" id="pwLoadProgress" role="progressbar" aria-label="Website loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="pw-loader__bar" id="pwLoadBar"></span></div>
+    <div class="pw-loader__caption" aria-hidden="true">
+      <span class="pw-loader__caption-line">vehicle wraps</span>
+      <span class="pw-loader__caption-line">commercial &amp; fleet</span>
+      <span class="pw-loader__caption-line">custom vehicle designs</span>
+    </div>
+    <div class="pw-loader__track" id="pwLoadProgress" role="progressbar" aria-label="Website loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
     <span id="pwLoadMessage" hidden></span>
   </div>
 </div>
@@ -436,9 +548,11 @@
 
       <section class="pw-truck-roll" id="truckRoll" aria-label="The Performante finish">
         <div class="pw-truck-roll__stage">
-          <h2 class="pw-truck-roll__title">Custom Designs</h2>
-          <h2 class="pw-truck-roll__title">Premium Materials</h2>
-          <h2 class="pw-truck-roll__title">Luxury Finish</h2>
+          <div class="pw-truck-roll__titles">
+            <h2 class="pw-truck-roll__title">Custom Designs</h2>
+            <h2 class="pw-truck-roll__title">Premium Materials</h2>
+            <h2 class="pw-truck-roll__title">Luxury Finish</h2>
+          </div>
         </div>
       </section>
 
