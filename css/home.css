@@ -5563,16 +5563,6 @@ a.wrap-testimonials__role:focus-visible{
   font-weight:500;
 }
 
-.pw5-process-copy p{
-  margin:20px 0 0;
-  max-width:34ch;
-  color:rgba(255,255,255,.58);
-  font-size:clamp(13px,1vw,16px);
-  line-height:1.55;
-}
-
-.pw5-process-milestone--left .pw5-process-copy p{margin-left:auto}
-
 /* Opposite-side 4:3 image for each process step */
 .pw5-process-media{
   grid-row:1;
@@ -5642,8 +5632,6 @@ a.wrap-testimonials__role:focus-visible{
     text-align:left;
     transform:translateY(20px);
   }
-  .pw5-process-milestone--left .pw5-process-copy p{margin-left:0}
-
   .pw5-process-milestone--right .pw5-process-media,
   .pw5-process-milestone--left .pw5-process-media{
     box-sizing:border-box;
@@ -5730,22 +5718,10 @@ a.wrap-testimonials__role:focus-visible{
 }
 
 .pw5-process-copy h3{
-  font-size:clamp(1.35rem,2.2vw,2.6rem) !important;
+  font-size:clamp(1.9rem,3.5vw,4.25rem) !important;
   line-height:1 !important;
   letter-spacing:-.035em !important;
   font-weight:450 !important;
-}
-
-.pw5-process-copy p{
-  margin-top:14px !important;
-  max-width:30ch !important;
-  font-size:clamp(11px,.82vw,13px) !important;
-  line-height:1.65 !important;
-  color:rgb(255, 255, 255) !important;
-}
-
-.pw5-process-milestone.is-active .pw5-process-copy p{
-  color:rgba(255,255,255,.68) !important;
 }
 
 .pw5-process-milestone--right .pw5-process-copy{
